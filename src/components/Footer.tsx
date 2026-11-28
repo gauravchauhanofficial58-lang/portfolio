@@ -1,69 +1,62 @@
 "use client";
 
-import React from "react";
+import React, { useSyncExternalStore } from "react";
 import { ArrowUp } from "lucide-react";
 import { useSmoothScroll } from "./SmoothScroll";
 
-export default function Footer() {
-  const [currentYear, setCurrentYear] = React.useState(2026);
-  const { scrollTo: smoothScrollTo } = useSmoothScroll();
+interface FooterProps {
+  accentColor?: string;
+}
 
-  React.useEffect(() => {
-    setCurrentYear(new Date().getFullYear());
-  }, []);
+const emptySubscribe = () => () => {};
 
-  const scrollToTop = () => {
-    smoothScrollTo(0);
-  };
+export default function Footer({ accentColor = "#FFD600" }: FooterProps) {
+  const currentYear = useSyncExternalStore(
+    emptySubscribe,
+    () => new Date().getFullYear(),
+    () => 2026
+  );
+  const { scrollTo } = useSmoothScroll();
 
   return (
-    <footer className="relative w-full py-16 px-4 md:px-8 border-t border-[#39FF14]/15 bg-[#030503] overflow-hidden">
-      <div className="max-w-7xl mx-auto flex flex-col gap-12">
-        {/* Top Row: Brand & Back to Top */}
+    <footer className="relative w-full py-14 px-4 sm:px-6 md:px-10 border-t border-[#F4EDE1]/10 bg-[#050505] overflow-hidden">
+      <div className="max-w-7xl mx-auto flex flex-col gap-10">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
-            <span className="font-editorial-serif text-3xl sm:text-4xl tracking-[0.14em] text-[#F1F5EF] font-medium block">
-              GAURAV
+            <span className="font-display-condensed text-3xl sm:text-4xl font-extrabold tracking-[0.06em] text-[#F4EDE1] block uppercase">
+              GAURAV.
             </span>
-            <span className="text-xs font-editorial-mono tracking-[0.22em] text-[#39FF14] uppercase mt-1 block">
-              BUILDING. LEARNING. EXPLORING.
+            <span
+              className="text-xs font-editorial-mono tracking-[0.18em] uppercase mt-1 block"
+              style={{ color: accentColor }}
+            >
+              Technology Enthusiast · Aspiring AI/ML Engineer · Builder
             </span>
           </div>
 
           <button
-            onClick={scrollToTop}
-            className="group flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#07150B] hover:bg-[#39FF14] hover:text-[#030503] border border-[#39FF14]/20 text-xs font-editorial-mono uppercase tracking-[0.18em] text-[#929B91] hover:text-[#030503] transition-all duration-300 shadow-sm"
+            onClick={() => scrollTo(0)}
+            className="group inline-flex items-center gap-2.5 px-4 py-2 rounded-lg bg-[#121212] border border-[#F4EDE1]/15 hover:border-[#FFD600] text-xs font-editorial-mono uppercase tracking-[0.16em] text-[#F4EDE1] transition-colors"
             aria-label="Back to top"
           >
             <span>Back to Top</span>
-            <div className="w-5 h-5 rounded-full bg-white/10 group-hover:bg-[#030503]/20 flex items-center justify-center transition-colors">
-              <ArrowUp className="w-3 h-3 transition-transform group-hover:-translate-y-0.5" />
-            </div>
+            <ArrowUp className="w-3.5 h-3.5 transition-transform group-hover:-translate-y-0.5" />
           </button>
         </div>
 
-        {/* Huge Aesthetic Editorial Watermark */}
-        <div className="w-full select-none pointer-events-none py-6 border-y border-[#39FF14]/10 overflow-hidden">
-          <p className="font-editorial-serif text-[12vw] sm:text-[10vw] font-normal tracking-[-0.03em] text-[#39FF14]/5 leading-none text-center whitespace-nowrap">
-            GAURAV &middot; INDIA &middot; FUTURE
+        {/* Monumental Embossed Backdrop Watermark */}
+        <div className="w-full select-none pointer-events-none py-4 border-y border-[#F4EDE1]/8 overflow-hidden">
+          <p className="font-display-condensed font-extrabold text-[15vw] sm:text-[11vw] tracking-[-0.03em] text-[#F4EDE1]/[0.04] leading-none text-center whitespace-nowrap uppercase">
+            GAURAV // INDIA // FUTURE
           </p>
         </div>
 
-        {/* Bottom Row: Dynamic Copyright, Location, System Status */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-editorial-mono text-[#5D665C]">
-          <div className="flex items-center gap-2">
-            <span>&copy; {currentYear} GAURAV.</span>
-            <span>ALL RIGHTS RESERVED.</span>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5 text-[#929B91]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#39FF14] shadow-[0_0_6px_#39FF14]" />
-              LOCATION: INDIA
-            </span>
-            <span>&middot;</span>
-            <span>DESIGNED WITH CINEMATIC PRECISION</span>
-          </div>
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-editorial-mono text-[#898989]">
+          <span>&copy; {currentYear} Gaurav. Built with Three.js, GSAP &amp; Next.js.</span>
+          <span className="flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentColor }} />
+            India · Continuous Learning
+          </span>
         </div>
       </div>
     </footer>

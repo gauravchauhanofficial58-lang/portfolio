@@ -1,33 +1,70 @@
 import type { Metadata, Viewport } from "next";
+import {
+  Barlow_Condensed,
+  Cormorant_Garamond,
+  Inter,
+  JetBrains_Mono,
+} from "next/font/google";
 import "./globals.css";
 
+const barlowCondensed = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const cormorantGaramond = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Gaurav — Technology Enthusiast, Developer & Creator",
+  title: "Gaurav — Technology Enthusiast, AI/ML Explorer & Developer",
   description:
-    "Personal digital portfolio of Gaurav — exploring artificial intelligence, building innovative digital products, and imagining the future of technology.",
+    "Interactive 3D digital portfolio of Gaurav — exploring artificial intelligence, machine learning, modern software engineering, and spatial web experiences.",
   keywords: [
     "Gaurav",
     "Portfolio",
     "Developer",
-    "AI/ML Enthusiast",
-    "Creative Technologist",
+    "AI/ML",
+    "Three.js",
     "Next.js",
     "Python",
-    "Design"
+    "Creative Technology",
   ],
   authors: [{ name: "Gaurav" }],
   creator: "Gaurav",
   openGraph: {
-    title: "Gaurav — Technology Enthusiast, Developer & Creator",
-    description: "Personal digital portfolio of Gaurav — exploring artificial intelligence, building innovative digital products.",
+    title: "Gaurav — Developer & Aspiring AI/ML Engineer",
+    description:
+      "Interactive 3D digital portfolio exploring artificial intelligence, creative technology, and computational systems.",
     type: "website",
     locale: "en_US",
     siteName: "Gaurav Portfolio",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Gaurav — Technology Enthusiast, Developer & Creator",
-    description: "Personal digital portfolio of Gaurav — exploring artificial intelligence, building innovative digital products.",
+    title: "Gaurav — Developer & Aspiring AI/ML Engineer",
+    description:
+      "Interactive 3D digital portfolio exploring artificial intelligence, creative technology, and computational systems.",
   },
   icons: {
     icon: "/favicon.ico",
@@ -35,7 +72,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#030503",
+  themeColor: "#050505",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -47,16 +84,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark scroll-smooth">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="min-h-screen bg-[#030503] text-[#F1F5EF] font-sans antialiased selection:bg-[#39FF14] selection:text-[#030503]">
+    <html
+      lang="en"
+      className={`dark ${barlowCondensed.variable} ${cormorantGaramond.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="min-h-screen bg-[#050505] text-[#F4EDE1] font-sans antialiased selection:bg-[#FFD600] selection:text-[#050505]">
         {children}
       </body>
     </html>

@@ -3,147 +3,198 @@
 import React, { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useSmoothScroll } from "./SmoothScroll";
+import MagneticButton from "./MagneticButton";
 
 interface NavbarProps {
   onMotionToggle?: () => void;
   motionEnabled?: boolean;
+  accentColor: string;
+  onAccentChange: (color: string) => void;
 }
 
-export default function Navbar({ onMotionToggle, motionEnabled = true }: NavbarProps) {
+const SWATCH_COLORS = [
+  { color: "#FFD600", name: "Solar Yellow" },
+  { color: "#EABF35", name: "Golden Amber" },
+  { color: "#A78BFA", name: "Muted Purple" },
+  { color: "#E9A2C6", name: "Soft Pink" },
+];
+
+export default function Navbar({
+  onMotionToggle,
+  motionEnabled = true,
+  accentColor,
+  onAccentChange,
+}: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("hero");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { scrollTo } = useSmoothScroll();
 
   useEffect(() => {
+    const sections = ["hero", "about", "interests", "builds", "stack", "showcase3d", "contact"];
+    let lastScrolled = false;
+    let lastActive = "hero";
+
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
+      const scrolledNow = window.scrollY > 40;
+      if (scrolledNow !== lastScrolled) {
+        lastScrolled = scrolledNow;
+        setIsScrolled(scrolledNow);
+      }
 
-      // Section detection
-      const sections = ["hero", "work", "about", "skills", "journey", "contact"];
-      const scrollPos = window.scrollY + 280;
-
+      const scrollPos = window.scrollY + 260;
+      let detected = "hero";
       for (let i = sections.length - 1; i >= 0; i--) {
         const el = document.getElementById(sections[i]);
         if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(sections[i]);
+          detected = sections[i];
           break;
         }
+      }
+      if (detected !== lastActive) {
+        lastActive = detected;
+        setActiveSection(detected);
       }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const { scrollTo: smoothScrollTo } = useSmoothScroll();
-
-  const scrollTo = (id: string) => {
+  const navigateTo = (id: string) => {
     setMobileMenuOpen(false);
-    smoothScrollTo(`#${id}`);
+    scrollTo(`#${id}`);
   };
 
   const navItems = [
-    { label: "WORK", id: "work" },
-    { label: "ABOUT", id: "about" },
-    { label: "SKILLS", id: "skills" },
-    { label: "JOURNEY", id: "journey" },
+    { label: "About", id: "about" },
+    { label: "Interests", id: "interests" },
+    { label: "Builds", id: "builds" },
+    { label: "Stack", id: "stack" },
+    { label: "3D Lab", id: "showcase3d" },
   ];
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-40 flex justify-center px-4 pt-4 md:pt-6 pointer-events-none transition-all duration-300">
+      <header className="fixed top-0 left-0 right-0 z-40 flex justify-center px-3 sm:px-5 pt-3 sm:pt-5 pointer-events-none">
         <nav
-          className={`pointer-events-auto flex items-center justify-between transition-all duration-300 ease-out ${
+          className={`pointer-events-auto flex items-center justify-between transition-all duration-300 ease-out rounded-full ${
             isScrolled
-              ? "py-2.5 px-5 md:px-7 rounded-full bg-[#07150B]/85 backdrop-blur-xl border border-[#39FF14]/20 shadow-2xl shadow-black/90 w-full max-w-4xl"
-              : "py-3.5 px-6 md:px-8 rounded-full bg-[#050805]/75 backdrop-blur-md border border-[#39FF14]/15 w-full max-w-5xl"
+              ? "py-2 px-4 sm:px-6 bg-[#0A0A0A]/90 backdrop-blur-xl border border-[#F4EDE1]/15 shadow-card-depth w-full max-w-5xl"
+              : "py-2.5 px-5 sm:px-7 bg-[#050505]/75 backdrop-blur-md border border-[#F4EDE1]/10 w-full max-w-6xl"
           }`}
           aria-label="Primary navigation"
         >
-          {/* Logo / Brand Name */}
+          {/* Left: Monogram & Name */}
           <button
-            onClick={() => scrollTo("hero")}
-            className="group flex items-center gap-2 text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#39FF14] rounded-full px-1"
+            onClick={() => scrollTo(0)}
+            className="group flex items-center gap-2.5 text-left focus:outline-none rounded-full pr-2"
             aria-label="Scroll to top"
           >
-            <span className="font-editorial-serif text-lg md:text-xl font-medium tracking-[0.2em] text-[#F1F5EF] group-hover:text-[#39FF14] transition-colors">
+            <span
+              className="w-7 h-7 rounded-md font-display-condensed font-extrabold text-sm tracking-tight flex items-center justify-center text-[#050505] transition-transform group-hover:scale-105"
+              style={{ backgroundColor: accentColor }}
+            >
+              G
+            </span>
+            <span className="font-display-condensed text-lg sm:text-xl font-bold tracking-[0.12em] text-[#F4EDE1]">
               GAURAV
             </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#39FF14] shadow-[0_0_8px_#39FF14] group-hover:scale-125 transition-transform" />
           </button>
 
-          {/* Desktop Nav Links */}
-          <div className="hidden md:flex items-center gap-1 lg:gap-2">
+          {/* Center Nav Links */}
+          <div className="hidden lg:flex items-center gap-1">
             {navItems.map((link) => {
               const isActive = activeSection === link.id;
               return (
                 <button
                   key={link.id}
-                  onClick={() => scrollTo(link.id)}
-                  className={`relative px-4 py-1.5 rounded-full text-xs font-editorial-mono tracking-[0.18em] transition-all duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#39FF14] ${
+                  onClick={() => navigateTo(link.id)}
+                  className={`relative px-3.5 py-1.5 rounded-full text-xs font-editorial-mono uppercase tracking-[0.15em] transition-colors ${
                     isActive
-                      ? "text-[#F1F5EF] bg-[#39FF14]/10 border border-[#39FF14]/30 font-medium shadow-[0_0_12px_rgba(57,255,20,0.15)]"
-                      : "text-[#929B91] hover:text-[#F1F5EF] hover:bg-white/5"
+                      ? "text-[#050505] font-semibold"
+                      : "text-[#EDEAE3]/70 hover:text-[#F4EDE1]"
                   }`}
+                  style={isActive ? { backgroundColor: accentColor } : undefined}
                 >
                   {link.label}
-                  {isActive && (
-                    <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#39FF14]" />
-                  )}
                 </button>
               );
             })}
           </div>
 
-          {/* Desktop Right Controls: FX Toggle & LET'S TALK CTA */}
-          <div className="hidden md:flex items-center gap-3">
+          {/* Right Controls: Palette Swatch + FX Toggle + Connect CTA */}
+          <div className="hidden md:flex items-center gap-2.5">
+            {/* Reference-inspired Collaborative Color Swatch Switcher */}
+            <div
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#121212] border border-[#F4EDE1]/12"
+              title="Switch Accent Hue"
+            >
+              {SWATCH_COLORS.map((swatch) => {
+                const active = accentColor === swatch.color;
+                return (
+                  <button
+                    key={swatch.color}
+                    onClick={() => onAccentChange(swatch.color)}
+                    aria-label={`Select ${swatch.name} accent`}
+                    className={`w-3 h-3 rounded-full transition-transform ${
+                      active ? "scale-125 ring-2 ring-[#F4EDE1]" : "opacity-65 hover:opacity-100"
+                    }`}
+                    style={{ backgroundColor: swatch.color }}
+                  />
+                );
+              })}
+            </div>
+
             {onMotionToggle && (
               <button
                 onClick={onMotionToggle}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-editorial-mono tracking-wider border border-[#39FF14]/20 hover:border-[#39FF14]/50 text-[#929B91] hover:text-[#F1F5EF] transition-all bg-[#07150B]/60 hover:bg-[#0C2314] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#39FF14]"
-                title={`Visual FX are currently ${motionEnabled ? "ENABLED" : "DISABLED"}`}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-editorial-mono uppercase tracking-wider border border-[#F4EDE1]/12 hover:border-[#F4EDE1]/35 text-[#898989] hover:text-[#F4EDE1] bg-[#121212] transition-colors"
                 aria-label={`Toggle visual effects, currently ${motionEnabled ? "ON" : "OFF"}`}
               >
                 <span
-                  className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                    motionEnabled ? "bg-[#39FF14] shadow-[0_0_8px_#39FF14]" : "bg-gray-600"
-                  }`}
+                  className="w-1.5 h-1.5 rounded-full"
+                  style={{
+                    backgroundColor: motionEnabled ? accentColor : "#525252",
+                  }}
                 />
                 <span>FX {motionEnabled ? "ON" : "OFF"}</span>
               </button>
             )}
 
-            <button
-              onClick={() => scrollTo("contact")}
-              className="group relative inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#39FF14] text-[#030503] text-xs font-editorial-mono uppercase tracking-[0.16em] font-semibold transition-all duration-300 hover:bg-[#75FF36] hover:shadow-[0_0_20px_rgba(57,255,20,0.55)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]"
+            <MagneticButton
+              onClick={() => navigateTo("contact")}
+              className="group inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[#050505] text-xs font-editorial-mono uppercase tracking-[0.14em] font-semibold transition-transform hover:scale-[1.03]"
+              style={{ backgroundColor: accentColor }}
             >
-              <span>Let&apos;s Talk</span>
-              <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </button>
+              <span>Connect</span>
+              <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </MagneticButton>
           </div>
 
-          {/* Mobile Right Controls: FX Toggle & Menu Trigger */}
+          {/* Mobile Right Controls */}
           <div className="flex md:hidden items-center gap-2">
-            {onMotionToggle && (
-              <button
-                onClick={onMotionToggle}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-editorial-mono text-[#929B91] border border-[#39FF14]/20 bg-[#07150B]/60"
-                aria-label="Toggle motion"
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    motionEnabled ? "bg-[#39FF14]" : "bg-gray-600"
+            <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-[#121212] border border-[#F4EDE1]/10">
+              {SWATCH_COLORS.slice(0, 3).map((swatch) => (
+                <button
+                  key={swatch.color}
+                  onClick={() => onAccentChange(swatch.color)}
+                  aria-label={`Select ${swatch.name}`}
+                  className={`w-2.5 h-2.5 rounded-full ${
+                    accentColor === swatch.color ? "ring-1 ring-[#F4EDE1]" : "opacity-60"
                   }`}
+                  style={{ backgroundColor: swatch.color }}
                 />
-                <span>FX</span>
-              </button>
-            )}
+              ))}
+            </div>
+
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-full text-[#F1F5EF] hover:bg-white/10 transition-colors focus:outline-none"
+              onClick={() => setMobileMenuOpen((p) => !p)}
+              className="p-1.5 rounded-full text-[#F4EDE1] hover:bg-white/10"
               aria-label="Toggle mobile menu"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5 text-[#39FF14]" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </nav>
@@ -151,37 +202,46 @@ export default function Navbar({ onMotionToggle, motionEnabled = true }: NavbarP
 
       {/* Mobile Drawer Overlay */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-30 md:hidden bg-[#030503]/98 backdrop-blur-2xl flex flex-col justify-center px-8">
-          <div className="flex flex-col gap-6 max-w-sm mx-auto w-full">
-            <span className="text-[11px] font-editorial-mono uppercase tracking-[0.2em] text-[#929B91] border-b border-[#39FF14]/15 pb-3">
+        <div className="fixed inset-0 z-30 md:hidden bg-[#050505]/98 backdrop-blur-2xl flex flex-col justify-center px-7">
+          <div className="flex flex-col gap-5 max-w-sm mx-auto w-full">
+            <span className="text-xs font-editorial-mono uppercase tracking-[0.2em] text-[#898989] border-b border-[#F4EDE1]/10 pb-3">
               Navigation
             </span>
             {[
-              { label: "Home", id: "hero" },
-              { label: "Work", id: "work" },
-              { label: "About", id: "about" },
-              { label: "Skills", id: "skills" },
-              { label: "Journey", id: "journey" },
-              { label: "Let's Talk", id: "contact" },
-            ].map((link, idx) => (
+              { label: "Top Stage", id: "hero" },
+              { label: "How I Got Here", id: "about" },
+              { label: "Interests & Exploration", id: "interests" },
+              { label: "Recent Builds", id: "builds" },
+              { label: "Tech Stack", id: "stack" },
+              { label: "Interactive 3D Lab", id: "showcase3d" },
+              { label: "Get In Touch", id: "contact" },
+            ].map((item, idx) => (
               <button
-                key={link.id}
-                onClick={() => scrollTo(link.id)}
+                key={item.id}
+                onClick={() => navigateTo(item.id)}
                 className="flex items-center justify-between py-2 text-left group"
               >
-                <span className="font-editorial-serif text-2xl tracking-wide text-[#F1F5EF] group-hover:text-[#39FF14] transition-colors">
-                  {link.label}
+                <span className="font-display-condensed text-3xl tracking-wide text-[#F4EDE1] group-hover:text-[#FFD600] transition-colors">
+                  {item.label}
                 </span>
-                <span className="text-xs font-editorial-mono text-[#929B91] group-hover:text-[#39FF14]">
+                <span className="text-xs font-editorial-mono text-[#898989]">
                   0{idx + 1}
                 </span>
               </button>
             ))}
 
-            <div className="pt-6 border-t border-[#39FF14]/15 flex items-center justify-between text-xs font-editorial-mono text-[#929B91]">
-              <span>INDIA</span>
-              <span className="text-[#39FF14]">AI / DEV / BUILDER</span>
-            </div>
+            {onMotionToggle && (
+              <button
+                onClick={() => {
+                  onMotionToggle();
+                  setMobileMenuOpen(false);
+                }}
+                className="mt-4 py-2.5 px-4 rounded-xl bg-[#121212] border border-[#F4EDE1]/15 text-xs font-editorial-mono text-[#F4EDE1] flex items-center justify-between"
+              >
+                <span>Motion &amp; 3D FX</span>
+                <span style={{ color: accentColor }}>{motionEnabled ? "ENABLED" : "REDUCED"}</span>
+              </button>
+            )}
           </div>
         </div>
       )}

@@ -1,107 +1,155 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+function subscribePointer(cb: () => void) {
+  const m1 = window.matchMedia("(pointer: coarse)");
+  const m2 = window.matchMedia("(prefers-reduced-motion: reduce)");
+  m1.addEventListener("change", cb);
+  m2.addEventListener("change", cb);
+  return () => {
+    m1.removeEventListener("change", cb);
+    m2.removeEventListener("change", cb);
+  };
+}
 
 export default function CustomCursor({ enabled = true }: { enabled?: boolean }) {
-  const [position, setPosition] = useState({ x: -100, y: -100 });
-  const [target, setTarget] = useState({ x: -100, y: -100 });
-  const [isHovered, setIsHovered] = useState(false);
-  const [isClicking, setIsClicking] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const dotRef = useRef<HTMLDivElement>(null);
+  const posRef = useRef({ x: -120, y: -120, tx: -120, ty: -120 });
+  const visibleRef = useRef(false);
+  const hoverStateRef = useRef<"default" | "interactive" | "canvas3d">("default");
+  const clickingRef = useRef(false);
+
+  const isTouchOrReduced = useSyncExternalStore(
+    subscribePointer,
+    () =>
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => true
+  );
+  const isTouchOrDisabled = isTouchOrReduced || !enabled;
+  const [cursorMode, setCursorMode] = useState<"default" | "interactive" | "canvas3d">("default");
 
   useEffect(() => {
-    // Detect touch device (mobile / tablet coarse pointer)
-    if (window.matchMedia("(pointer: coarse)").matches) {
-      setIsTouchDevice(true);
-      return;
-    }
+    if (isTouchOrDisabled) return;
 
     const onMouseMove = (e: MouseEvent) => {
-      setTarget({ x: e.clientX, y: e.clientY });
-      if (!isVisible) setIsVisible(true);
+      posRef.current.tx = e.clientX;
+      posRef.current.ty = e.clientY;
+      visibleRef.current = true;
 
-      const targetEl = e.target as HTMLElement | null;
-      if (
-        targetEl &&
-        (targetEl.tagName === "BUTTON" ||
-          targetEl.tagName === "A" ||
-          targetEl.closest("button") ||
-          targetEl.closest("a") ||
-          targetEl.classList.contains("interactive-hover"))
-      ) {
-        setIsHovered(true);
-      } else {
-        setIsHovered(false);
+      const el = e.target as HTMLElement | null;
+      let nextMode: "default" | "interactive" | "canvas3d" = "default";
+      if (el) {
+        if (el.closest("[data-cursor='3d']")) {
+          nextMode = "canvas3d";
+        } else if (
+          el.tagName === "BUTTON" ||
+          el.tagName === "A" ||
+          el.tagName === "INPUT" ||
+          el.tagName === "TEXTAREA" ||
+          el.closest("button") ||
+          el.closest("a") ||
+          el.dataset.cursor === "interactive"
+        ) {
+          nextMode = "interactive";
+        }
+      }
+
+      if (hoverStateRef.current !== nextMode) {
+        hoverStateRef.current = nextMode;
+        setCursorMode(nextMode);
       }
     };
 
-    const onMouseDown = () => setIsClicking(true);
-    const onMouseUp = () => setIsClicking(false);
-    const onMouseLeave = () => setIsVisible(false);
-    const onMouseEnter = () => setIsVisible(true);
+    const onMouseDown = () => {
+      clickingRef.current = true;
+    };
+    const onMouseUp = () => {
+      clickingRef.current = false;
+    };
+    const onLeave = () => {
+      visibleRef.current = false;
+    };
 
-    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("mousedown", onMouseDown);
     window.addEventListener("mouseup", onMouseUp);
-    document.addEventListener("mouseleave", onMouseLeave);
-    document.addEventListener("mouseenter", onMouseEnter);
+    document.addEventListener("mouseleave", onLeave);
+
+    let rafId: number;
+    const render = () => {
+      const p = posRef.current;
+      p.x += (p.tx - p.x) * 0.2;
+      p.y += (p.ty - p.y) * 0.2;
+
+      const scale = clickingRef.current
+        ? 0.8
+        : hoverStateRef.current === "interactive"
+        ? 1.65
+        : hoverStateRef.current === "canvas3d"
+        ? 1.9
+        : 1;
+
+      if (ringRef.current) {
+        ringRef.current.style.opacity = visibleRef.current ? "1" : "0";
+        ringRef.current.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) translate(-50%, -50%) scale(${scale})`;
+      }
+      if (dotRef.current) {
+        dotRef.current.style.opacity =
+          visibleRef.current && hoverStateRef.current === "default" ? "1" : "0";
+        dotRef.current.style.transform = `translate3d(${p.tx}px, ${p.ty}px, 0) translate(-50%, -50%)`;
+      }
+
+      rafId = requestAnimationFrame(render);
+    };
+
+    rafId = requestAnimationFrame(render);
 
     return () => {
+      cancelAnimationFrame(rafId);
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mousedown", onMouseDown);
       window.removeEventListener("mouseup", onMouseUp);
-      document.removeEventListener("mouseleave", onMouseLeave);
-      document.removeEventListener("mouseenter", onMouseEnter);
+      document.removeEventListener("mouseleave", onLeave);
     };
-  }, [isVisible]);
+  }, [isTouchOrDisabled]);
 
-  // Smooth lerp loop
-  useEffect(() => {
-    if (isTouchDevice || !enabled) return;
-
-    let animId: number;
-    const lerp = () => {
-      setPosition((prev) => ({
-        x: prev.x + (target.x - prev.x) * 0.22,
-        y: prev.y + (target.y - prev.y) * 0.22,
-      }));
-      animId = requestAnimationFrame(lerp);
-    };
-    animId = requestAnimationFrame(lerp);
-    return () => cancelAnimationFrame(animId);
-  }, [target, isTouchDevice, enabled]);
-
-  if (isTouchDevice || !enabled || !isVisible) return null;
+  if (isTouchOrDisabled) return null;
 
   return (
     <>
-      {/* Outer Neon Trailing Ring */}
       <div
-        className="pointer-events-none fixed top-0 left-0 z-50 rounded-full transition-transform duration-150 ease-out will-change-transform"
+        ref={ringRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 left-0 z-50 w-9 h-9 rounded-full flex items-center justify-center transition-[border-color,background-color] duration-150 will-change-transform opacity-0"
         style={{
-          transform: `translate3d(${position.x}px, ${position.y}px, 0) translate(-50%, -50%) scale(${
-            isClicking ? 0.75 : isHovered ? 1.75 : 1
-          })`,
-          width: "36px",
-          height: "36px",
-          border: isHovered
-            ? "1.5px solid rgba(57, 255, 20, 0.85)"
-            : "1px solid rgba(57, 255, 20, 0.3)",
-          backgroundColor: isHovered ? "rgba(57, 255, 20, 0.08)" : "transparent",
-          boxShadow: isHovered ? "0 0 15px rgba(57, 255, 20, 0.35)" : "none",
+          border:
+            cursorMode === "default"
+              ? "1px solid rgba(244, 237, 225, 0.32)"
+              : cursorMode === "canvas3d"
+              ? "1.5px solid #A78BFA"
+              : "1.5px solid #FFD600",
+          backgroundColor:
+            cursorMode === "interactive"
+              ? "rgba(255, 214, 0, 0.08)"
+              : cursorMode === "canvas3d"
+              ? "rgba(167, 139, 250, 0.1)"
+              : "transparent",
         }}
-      />
-      {/* Center Electric Neon Green Dot */}
+      >
+        {cursorMode === "canvas3d" && (
+          <span className="text-[7px] font-editorial-mono uppercase tracking-wider text-[#F4EDE1]">
+            3D
+          </span>
+        )}
+      </div>
+
       <div
-        className="pointer-events-none fixed top-0 left-0 z-50 rounded-full bg-[#39FF14] transition-transform duration-75 will-change-transform shadow-[0_0_8px_#39FF14]"
-        style={{
-          transform: `translate3d(${target.x}px, ${target.y}px, 0) translate(-50%, -50%) scale(${
-            isHovered ? 0 : 1
-          })`,
-          width: "6px",
-          height: "6px",
-        }}
+        ref={dotRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 left-0 z-50 w-1.5 h-1.5 rounded-full bg-[#FFD600] will-change-transform opacity-0"
       />
     </>
   );
