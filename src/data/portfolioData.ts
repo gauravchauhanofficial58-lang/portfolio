@@ -1,289 +1,310 @@
+export interface SkillItem {
+  name: string;
+  focus: string;
+  detail: string;
+}
+
+export interface SkillGroup {
+  id: string;
+  title: string;
+  summary: string;
+  items: SkillItem[];
+}
+
 export interface ProjectItem {
   id: string;
   title: string;
-  shortTitle: string;
   category: string;
   tagline: string;
   description: string;
+  architectureNotes: string[];
   technologies: string[];
-  year: string;
-  status: "Active Exploration" | "Prototype" | "Open Architecture" | "In Development";
+  status: "In Development" | "Active Exploration" | "Prototype";
   githubUrl: string;
   liveUrl: string;
-  highlight: string;
   accent: string;
-  diagramType: "sandbox" | "spatial" | "automation";
+  diagramType: "sandbox" | "swarm" | "automation";
 }
 
-export interface StackLane {
-  lane: string;
-  items: {
-    name: string;
-    highlighted?: boolean;
-    level: string;
-    context: string;
-  }[];
-}
-
-export interface InterestItem {
-  number: string;
-  id: string;
+export interface JourneyStep {
+  phase: string;
   title: string;
-  subtitle: string;
+  context: string;
   description: string;
-  technologies: string[];
-  focus: string;
-}
-
-export interface JourneyMilestone {
-  era: string;
-  title: string;
-  organization: string;
-  badge: string;
-  description: string;
-  isCurrent?: boolean;
-  isAspiration?: boolean;
-  tags: string[];
+  focusAreas: string[];
 }
 
 export const PORTFOLIO_DATA = {
   personal: {
-    name: "GAURAV",
-    fullName: "Gaurav",
-    greeting: "Hello, I'm",
-    roleTag: "Technology enthusiast, developer and creator",
-    location: "India · Global Horizon",
-    heroHeadline:
-      "I explore artificial intelligence, build digital software experiences, and craft interactive 3D worlds for the web.",
-    bio: "I'm Gaurav — a technology enthusiast, aspiring AI/ML engineer, developer, and independent digital creator exploring the edge of intelligence and craft.",
-    aboutHeadline: "HOW I GOT HERE",
-    aboutStatement: "Curious by nature. Building with intention.",
-    aboutParagraphs: [
-      "I'm Gaurav — a curious mind fascinated by how computation, mathematics, and artificial intelligence can turn ideas into living software.",
-      "Every build starts with understanding how systems actually work beneath the surface — writing Python algorithms, structuring React and Next.js interfaces, and composing real-time 3D scenes.",
-      "Currently studying in Class 8 at Awan Educational Academy (CBSE), while dedicating every spare hour to software architecture, AI/ML experimentation, and aiming toward IIT Bombay CSE."
+    name: "Gaurav",
+    wordmark: "Gaurav.",
+    location: "India",
+    headline: "Gaurav.",
+    roleStatement:
+      "Independent developer exploring artificial intelligence, software architecture, and expressive interactive web experiences.",
+    intro:
+      "Fascinated by how clear logic, AI systems, and thoughtful motion turn complex ideas into responsive software people love to use.",
+    interests: [
+      "Artificial Intelligence",
+      "Programming & Systems",
+      "Creative Development",
+      "Interactive Motion",
     ],
-    pullQuote:
-      "Technology is more than syntax — it is the medium through which curiosity becomes something real you can touch, inspect, and interact with.",
-    identityHighlights: [
+  },
+
+  about: {
+    heading: "About Me",
+    lead: "I learn by taking systems apart and building real working interfaces from scratch.",
+    paragraphs: [
+      "What draws me to software is the bridge between abstract computation and tactile human experience. Whether writing Python experiments, typing strict TypeScript components, or choreographing real-time animations, I focus on understanding how things work beneath the surface.",
+      "My curiosity spans artificial intelligence, backend API design, and expressive front-end interfaces — aiming to combine solid engineering discipline with crisp visual craft.",
+    ],
+    principles: [
       {
-        value: "Class 8",
-        label: "CBSE · Awan Educational Academy",
+        title: "First-Principles Craft",
+        detail: "Prioritize clarity in structure, typography, and logic before adding decoration.",
       },
       {
-        value: "AI & Web",
-        label: "Python, Next.js & Three.js",
+        title: "Interactive Precision",
+        detail: "Design animations to guide attention, confirm state, and respect user control.",
       },
       {
-        value: "IIT Bombay",
-        label: "Target CSE & AI/ML Horizon",
+        title: "Continuous Learning",
+        detail: "Treat every prototype as an opportunity to deepen mathematics and systems intuition.",
       },
     ],
   },
+
+  skills: [
+    {
+      id: "ai-python",
+      title: "AI & Core Logic",
+      summary: "Exploring structured reasoning, algorithms, and model-assisted tooling.",
+      items: [
+        {
+          name: "Python",
+          focus: "Core Scripting",
+          detail: "Algorithm practice, API utilities, data pipelines, and structured problem solving.",
+        },
+        {
+          name: "AI & ML Systems",
+          focus: "Active Exploration",
+          detail: "Investigating LLM tool calling, multi-agent coordination loops, and neural fundamentals.",
+        },
+        {
+          name: "Algorithms & Logic",
+          focus: "Foundations",
+          detail: "Decomposition, discrete reasoning, state machines, and structured complexity habits.",
+        },
+        {
+          name: "Prompt Engineering",
+          focus: "System Design",
+          detail: "Deterministic context structuring, schema outputs, and validation workflows.",
+        },
+      ],
+    },
+    {
+      id: "web-engineering",
+      title: "Frontend Architecture",
+      summary: "Building accessible, responsive full-stack web interfaces with modern React.",
+      items: [
+        {
+          name: "Next.js",
+          focus: "App Router",
+          detail: "Server/client boundaries, route handlers, metadata architecture, and Vercel builds.",
+        },
+        {
+          name: "React",
+          focus: "Component Systems",
+          detail: "State orchestration, reusable hooks, ref-driven animation sync, and clean composition.",
+        },
+        {
+          name: "TypeScript",
+          focus: "Type Safety",
+          detail: "Strict component contracts, shared interfaces, and reliable refactoring across UI.",
+        },
+        {
+          name: "Tailwind CSS",
+          focus: "Design Tokens",
+          detail: "Consistent spacing grids, accessible contrast, and fluid responsive breakpoints.",
+        },
+      ],
+    },
+    {
+      id: "motion-canvas",
+      title: "Motion & Interactive UI",
+      summary: "Turning static layouts into responsive, choreographed digital experiences.",
+      items: [
+        {
+          name: "GSAP",
+          focus: "Timeline Engine",
+          detail: "Precise multi-actor timelines, Bezier kinematics, and ScrollTrigger reveals.",
+        },
+        {
+          name: "Framer Motion",
+          focus: "UI Transitions",
+          detail: "Interactive layout shifts, accessible disclosure transitions, and tactile micro-feedback.",
+        },
+        {
+          name: "SVG & Canvas 2D",
+          focus: "Procedural Visuals",
+          detail: "Vector pointers, alignment guides, node graphs, and zero-jank frame rendering.",
+        },
+        {
+          name: "Web Audio API",
+          focus: "Subtle Feedback",
+          detail: "Opt-in synthesized clicks and harmonic chimes kept muted by default.",
+        },
+      ],
+    },
+    {
+      id: "tooling-api",
+      title: "Backend & Workflow",
+      summary: "Connecting clean server endpoints, version control, and reliable deployment.",
+      items: [
+        {
+          name: "FastAPI & REST",
+          focus: "API Architecture",
+          detail: "Input validation, JSON contracts, and modular asynchronous task endpoints.",
+        },
+        {
+          name: "Node.js",
+          focus: "Runtime Tooling",
+          detail: "Automation scripts, CLI utilities, and Next.js server route execution.",
+        },
+        {
+          name: "Git & GitHub",
+          focus: "Version Control",
+          detail: "Clean commit history, iterative branching, and continuous deployment triggers.",
+        },
+        {
+          name: "UI / UX Architecture",
+          focus: "Design Systems",
+          detail: "Grid geometry, hierarchy, keyboard accessibility, and responsive discipline.",
+        },
+      ],
+    },
+  ] as SkillGroup[],
 
   projects: [
     {
       id: "agent-sandbox",
-      title: "Project Alpha — Autonomous Agent Sandbox",
-      shortTitle: "AGENT SANDBOX",
-      category: "AI SYSTEMS",
-      tagline: "Experimental multi-agent coordination architecture",
+      title: "Autonomous Agent Sandbox",
+      category: "AI Systems",
+      tagline: "Multi-agent coordination & tool-execution architecture",
       description:
-        "An exploratory sandbox investigating LLM tool-calling loops, task decomposition, and structured multi-agent workflows written in Python and Next.js.",
+        "An experimental sandbox studying how structured LLM agents decompose multi-step prompts, invoke Python utilities safely, and validate execution outputs inside a visual trace view.",
+      architectureNotes: [
+        "Modular planner-executor separation using strict JSON schemas",
+        "Deterministic tool boundary wrappers in Python & FastAPI",
+        "Interactive Next.js trace inspector for step-by-step review",
+      ],
       technologies: ["Python", "FastAPI", "Next.js", "TypeScript"],
-      year: "2026",
       status: "In Development",
       githubUrl: "https://github.com/gauravchauhanofficial58-lang/portfolio",
       liveUrl: "https://gauravportfolioai.vercel.app",
-      highlight: "Tool-Calling Graph",
-      accent: "#FFD600",
+      accent: "#FACC15",
       diagramType: "sandbox",
     },
     {
-      id: "spatial-3d",
-      title: "Project Beta — Spatial 3D Interface",
-      shortTitle: "SPATIAL 3D",
-      category: "3D & WEBGL",
-      tagline: "Kinetic canvas combining Three.js shaders & editorial layout",
+      id: "swarm-rebuild-engine",
+      title: "Swarm Rebuild UI Engine",
+      category: "Creative Development",
+      tagline: "Choreographed multi-cursor DOM assembly & Bezier kinematics",
       description:
-        "An interactive study in procedural 3D hardware modeling, scroll-driven camera choreographies, custom canvas textures, and particle portrait synthesis.",
-      technologies: ["Three.js", "React Three Fiber", "GSAP", "Next.js"],
-      year: "2026",
+        "A browser-native collaborative assembly engine powering this portfolio: independent virtual cursors read live layout coordinates and orchestrate progressive wireframe-to-UI transitions.",
+      architectureNotes: [
+        "DOM-measured bounding targets prevent overlap across breakpoints",
+        "Parametric cubic Bezier curves driven via GSAP with zero frame thrash",
+        "Instant Skip, Replay, Reduced Motion support, and opt-in Web Audio ticks",
+      ],
+      technologies: ["TypeScript", "GSAP", "Motion", "Next.js"],
       status: "Prototype",
       githubUrl: "https://github.com/gauravchauhanofficial58-lang/portfolio",
       liveUrl: "https://gauravportfolioai.vercel.app",
-      highlight: "WebGL Camera Engine",
-      accent: "#A78BFA",
-      diagramType: "spatial",
+      accent: "#38BDF8",
+      diagramType: "swarm",
     },
     {
       id: "automation-engine",
-      title: "Project Gamma — Intelligent Automation Engine",
-      shortTitle: "AUTOMATION ENGINE",
-      category: "TOOLING & CLI",
-      tagline: "Event-driven workflows & developer automation patterns",
+      title: "Intelligent Automation Engine",
+      category: "Tooling & CLI",
+      tagline: "Event-driven task pipelines & developer orchestration",
       description:
-        "A modular blueprint exploring asynchronous task pipelines, schema validation, and command-line developer orchestration to speed up digital creation.",
+        "A lightweight workflow runner exploring how repeatable developer tasks, validation rules, and file transformations can be structured into clean composable CLI stages.",
+      architectureNotes: [
+        "Schema-validated task inputs & deterministic step logging",
+        "Asynchronous worker queue design across Python & Node.js",
+        "Clean error reporting built for fast debugging iterations",
+      ],
       technologies: ["Python", "Node.js", "REST APIs", "TypeScript"],
-      year: "2026",
       status: "Active Exploration",
       githubUrl: "https://github.com/gauravchauhanofficial58-lang/portfolio",
       liveUrl: "https://gauravportfolioai.vercel.app",
-      highlight: "Async Pipeline",
-      accent: "#E9A2C6",
+      accent: "#34D399",
       diagramType: "automation",
     },
   ] as ProjectItem[],
 
-  interests: [
-    {
-      number: "01",
-      id: "ai-ml",
-      title: "Artificial Intelligence & ML",
-      subtitle: "Neural Networks & Cognition",
-      description:
-        "Investigating transformer intuition, neural inference mechanics, prompt conditioning, and multi-agent reasoning systems.",
-      technologies: ["Python", "PyTorch", "Transformers", "Agent Loops"],
-      focus: "Model reasoning & intelligent assistants",
-    },
-    {
-      number: "02",
-      id: "software-dev",
-      title: "Software & SaaS Architecture",
-      subtitle: "Full-Stack Product Craft",
-      description:
-        "Designing resilient TypeScript web platforms, clean REST APIs, and responsive dark-mode digital products built for real users.",
-      technologies: ["Next.js", "React", "TypeScript", "API Design"],
-      focus: "Clean modular engineering",
-    },
-    {
-      number: "03",
-      id: "creative-coding",
-      title: "Creative Coding & 3D Web",
-      subtitle: "Three.js, Shaders & Motion",
-      description:
-        "Turning static web pages into tangible 3D environments using React Three Fiber, GSAP ScrollTrigger choreography, and interactive particles.",
-      technologies: ["Three.js", "WebGL", "GSAP", "Canvas 2D"],
-      focus: "Interactive browser experiences",
-    },
-    {
-      number: "04",
-      id: "ai-automation",
-      title: "AI Automation & Tooling",
-      subtitle: "Workflows & Developer Systems",
-      description:
-        "Connecting APIs and structured scripts to eliminate friction and empower independent builders to move faster.",
-      technologies: ["Async Queues", "CLI Systems", "JSON Schemas", "Git"],
-      focus: "Multiplying builder leverage",
-    },
-    {
-      number: "05",
-      id: "math-cs",
-      title: "Future Technology & CS Core",
-      subtitle: "Algorithms & Competitive Logic",
-      description:
-        "Building strong foundations in mathematics, logic structures, and problem solving toward computer science research.",
-      technologies: ["Algorithms", "Data Structures", "Discrete Logic", "CBSE Core"],
-      focus: "First-principles problem solving",
-    },
-  ] as InterestItem[],
-
-  stackLanes: [
-    {
-      lane: "AI & Logic",
-      items: [
-        { name: "PYTHON", highlighted: true, level: "Hands-on Practice", context: "Core scripting, data handling & algorithm design" },
-        { name: "AI / ML SYSTEMS", highlighted: true, level: "Active Exploration", context: "Neural concepts, inference & agent architectures" },
-        { name: "PROMPT ENGINEERING", level: "Practical Application", context: "Structured context design & tool execution" },
-        { name: "ALGORITHMS", level: "Daily Practice", context: "Logical decomposition & mathematical rigor" },
-      ],
-    },
-    {
-      lane: "Web & 3D",
-      items: [
-        { name: "NEXT.JS", highlighted: true, level: "Core Framework", context: "App Router, Server Actions, SSR & optimization" },
-        { name: "REACT", highlighted: true, level: "Active Practice", context: "Component state, hooks & lifecycle architecture" },
-        { name: "THREE.JS", highlighted: true, level: "Interactive 3D", context: "Procedural geometry, lighting, WebGL & shaders" },
-        { name: "TYPESCRIPT", level: "Type-Safe Code", context: "Strict interfaces & reliable architectures" },
-        { name: "GSAP SCROLL", level: "Motion Engine", context: "ScrollTrigger pinning & camera choreography" },
-        { name: "TAILWIND CSS", level: "Design System", context: "Token-driven responsive dark UI styling" },
-      ],
-    },
-    {
-      lane: "Product & Tools",
-      items: [
-        { name: "UI / UX DESIGN", highlighted: true, level: "Creative Craft", context: "Editorial layout, Figma systems & typography" },
-        { name: "SAAS PATTERNS", level: "Product Thinking", context: "APIs, validation & modern product architecture" },
-        { name: "GIT & GITHUB", level: "Version Control", context: "Branch workflows & continuous Vercel delivery" },
-        { name: "VIDEO EDITING", level: "Storytelling", context: "Visual pacing, transitions & motion design" },
-      ],
-    },
-  ] as StackLane[],
-
   journey: {
-    current: {
-      stage: "Class 8",
-      institution: "Awan Educational Academy",
-      board: "CBSE",
-      focus:
-        "Strengthening core mathematical foundations, science, and algorithmic thinking alongside independent software engineering.",
-    },
-    futureAspiration: {
-      target: "IIT Bombay",
-      program: "Computer Science & AI/ML",
-      vision:
-        "Aspiring to join India's premier technology institute to research artificial intelligence, distributed systems, and human-centered computing.",
-    },
-    timeline: [
+    heading: "Learning Journey",
+    subheading: "How independent curiosity evolved into structured systems thinking and interactive software.",
+    steps: [
       {
-        era: "GENESIS",
-        title: "The First Spark of Code",
-        organization: "Self-Initiated Exploration",
-        badge: "Origin",
+        phase: "01 · Discovery",
+        title: "HTML, CSS & Structural Curiosity",
+        context: "First Principles",
         description:
-          "Discovered the joy of building from scratch — writing HTML, CSS, and first logic scripts to understand how the web works.",
-        tags: ["HTML5", "Logic", "First Scripts"],
+          "Started inspecting how pages render in the browser — rebuilding layouts by hand to understand boxes, grids, typography hierarchy, and DOM behavior.",
+        focusAreas: ["Semantic HTML", "CSS Layout", "Browser DevTools"],
       },
       {
-        era: "FOUNDATION",
-        title: "Python & Modern Web Frameworks",
-        organization: "Independent Builder",
-        badge: "Growth",
+        phase: "02 · Logic & Python",
+        title: "Algorithmic Thinking & AI Foundations",
+        context: "Computation",
         description:
-          "Expanded into Python scripting, React component architecture, and Git workflows while building full interactive websites.",
-        tags: ["Python", "React", "TypeScript", "Git"],
+          "Moved into Python scripting and problem solving, experimenting with data structures, clean functions, REST APIs, and how language models reason step by step.",
+        focusAreas: ["Python", "Algorithms", "APIs & Schemas", "AI Exploration"],
       },
       {
-        era: "CLASS 8",
-        title: "Awan Educational Academy (CBSE)",
-        organization: "Academic & AI Exploration",
-        badge: "Present Day",
+        phase: "03 · Creative Web Systems",
+        title: "Next.js, TypeScript & Motion Craft",
+        context: "Current Focus",
         description:
-          "Balancing school studies in Class 8 with deep exploration in Next.js, Three.js 3D graphics, and autonomous AI systems.",
-        isCurrent: true,
-        tags: ["Class 8", "CBSE", "Next.js", "AI/ML"],
+          "Combining full-stack React & Next.js architecture with TypeScript discipline, GSAP choreography, and accessible interactive UI experiences.",
+        focusAreas: ["Next.js", "React", "TypeScript", "GSAP & Motion"],
       },
       {
-        era: "HORIZON",
-        title: "IIT Bombay — CSE & AI/ML",
-        organization: "North Star Goal",
-        badge: "Aspiration",
+        phase: "04 · Horizon",
+        title: "Computer Science & AI Engineering",
+        context: "Long-Term Direction",
         description:
-          "The long-term academic target: mastering mathematics and computer science to build meaningful future technology.",
-        isAspiration: true,
-        tags: ["IIT Bombay", "Computer Science", "Deep Learning"],
+          "Deepening mathematical rigor and computer science foundations to engineer dependable artificial intelligence tools and human-centered software systems.",
+        focusAreas: ["Computer Science", "Machine Learning", "Systems Design"],
       },
-    ] as JourneyMilestone[],
+    ] as JourneyStep[],
   },
 
   contact: {
-    heading: "GOT SOMETHING TO BUILD?",
+    heading: "Let's Build Something Thoughtful",
     subheading:
-      "Open to learning collaborations, AI/web experiments, and conversations with fellow builders.",
+      "Open to technical conversations, creative web experiments, and learning collaborations.",
     socials: [
-      { label: "GitHub Profile", url: "https://github.com/gauravchauhanofficial58-lang", tag: "CODE" },
-      { label: "Portfolio Source", url: "https://github.com/gauravchauhanofficial58-lang/portfolio", tag: "REPO" },
-      { label: "Live Production", url: "https://gauravportfolioai.vercel.app", tag: "LIVE" },
+      {
+        label: "GitHub",
+        handle: "@gauravchauhanofficial58-lang",
+        url: "https://github.com/gauravchauhanofficial58-lang",
+      },
+      {
+        label: "Portfolio Source",
+        handle: "gauravchauhanofficial58-lang/portfolio",
+        url: "https://github.com/gauravchauhanofficial58-lang/portfolio",
+      },
+      {
+        label: "Live Deployment",
+        handle: "gauravportfolioai.vercel.app",
+        url: "https://gauravportfolioai.vercel.app",
+      },
     ],
   },
 };
